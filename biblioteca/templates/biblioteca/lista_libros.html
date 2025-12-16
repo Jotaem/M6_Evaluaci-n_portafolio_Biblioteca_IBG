@@ -1,0 +1,141 @@
+{% extends 'biblioteca/base.html' %}
+
+{% block title %}Catálogo de Libros - Biblioteca IBG{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h1 class="mb-4">
+        <i class="bi bi-book-half"></i> Catálogo de Libros
+    </h1>
+
+    <!-- Search and Filter Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    {{ form.titulo }}
+                </div>
+                <div class="col-md-3">
+                    {{ form.autor }}
+                </div>
+                <div class="col-md-3">
+                    {{ form.categoria }}
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        {{ form.disponible }}
+                        <label class="form-check-label" for="{{ form.disponible.id_for_label }}">
+                            {{ form.disponible.label }}
+                        </label>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Info -->
+    <div class="mb-3">
+        <p class="text-muted">
+            Se encontraron <strong>{{ total_resultados }}</strong> resultado(s)
+        </p>
+    </div>
+
+    <!-- Books Grid -->
+    {% if page_obj %}
+    <div class="row g-4">
+        {% for libro in page_obj %}
+        <div class="col-md-6 col-lg-4 col-xl-3">
+            <div class="card h-100">
+                <div class="position-relative">
+                    <div class="libro-thumbnail">
+                        <i class="bi bi-book"></i>
+                    </div>
+                    {% if libro.puede_prestarse %}
+                    <span class="badge bg-success badge-stock">
+                        <i class="bi bi-check-circle"></i> Disponible
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger badge-stock">
+                        <i class="bi bi-x-circle"></i> Agotado
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ libro.titulo }}</h5>
+                    <p class="card-text small text-muted">
+                        <strong>Autor:</strong> {{ libro.autor.nombre }}
+                    </p>
+                    {% if libro.categoria %}
+                    <p class="mb-2">
+                        <span class="badge-categoria">{{ libro.categoria.nombre }}</span>
+                    </p>
+                    {% endif %}
+                    <p class="card-text small">
+                        <strong>Código:</strong> {{ libro.codigo }}<br>
+                        <strong>Stock:</strong> {{ libro.stock }} unidades
+                    </p>
+                    {% if libro.isbn %}
+                    <p class="card-text small text-muted">
+                        <strong>ISBN:</strong> {{ libro.isbn }}
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent border-top">
+                    <a href="{% url 'biblioteca:detalle_libro' codigo=libro.codigo %}" class="btn btn-primary btn-sm w-100">
+                        <i class="bi bi-eye"></i> Ver Detalles
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Paginación" class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Primera</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Anterior</a>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active" aria-current="page">
+                <span class="page-link">{{ num }}</span>
+            </li>
+            {% else %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+            </li>
+            {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Siguiente</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Última</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No se encontraron libros que coincidan con los criterios de búsqueda.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

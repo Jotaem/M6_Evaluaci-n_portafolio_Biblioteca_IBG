@@ -1,0 +1,153 @@
+{% extends 'biblioteca/base.html' %}
+
+{% block title %}Inicio - Biblioteca IBG{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1>Bienvenido a la Biblioteca IBG</h1>
+                <p>Accede a nuestro catálogo de más de 600 títulos en temáticas bíblicas, teológicas y de crecimiento cristiano.</p>
+                <div class="mt-4">
+                    <a href="{% url 'biblioteca:lista_libros' %}" class="btn btn-light btn-lg me-2">
+                        <i class="bi bi-book-half"></i> Ver Catálogo
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'biblioteca:registro' %}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-person-plus"></i> Registrarse
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <i class="bi bi-book" style="font-size: 5rem; opacity: 0.8;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="container mb-5">
+    <h2 class="text-center mb-4">Estadísticas de la Biblioteca</h2>
+    <div class="row">
+        <div class="col-md-3 col-sm-6">
+            <div class="stats-box">
+                <i class="bi bi-book" style="font-size: 2rem; color: var(--primary-color);"></i>
+                <h3>{{ total_libros }}</h3>
+                <p>Títulos Disponibles</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stats-box">
+                <i class="bi bi-person" style="font-size: 2rem; color: var(--primary-color);"></i>
+                <h3>{{ total_autores }}</h3>
+                <p>Autores</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stats-box">
+                <i class="bi bi-tag" style="font-size: 2rem; color: var(--primary-color);"></i>
+                <h3>{{ total_categorias }}</h3>
+                <p>Categorías</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stats-box">
+                <i class="bi bi-check-circle" style="font-size: 2rem; color: #27ae60;"></i>
+                <h3>{{ libros_disponibles }}</h3>
+                <p>En Stock</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Books Section -->
+<div class="container mb-5">
+    <h2 class="mb-4">
+        <i class="bi bi-star"></i> Libros Recientes
+    </h2>
+    <div class="row g-4">
+        {% for libro in libros_recientes %}
+        <div class="col-md-4 col-lg-2">
+            <div class="card">
+                <div class="position-relative">
+                    <div class="libro-thumbnail">
+                        <i class="bi bi-book"></i>
+                    </div>
+                    {% if libro.puede_prestarse %}
+                    <span class="badge bg-success badge-stock">
+                        <i class="bi bi-check-circle"></i> Disponible
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger badge-stock">
+                        <i class="bi bi-x-circle"></i> Agotado
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ libro.titulo|truncatewords:5 }}</h5>
+                    <p class="card-text small text-muted">{{ libro.autor.nombre }}</p>
+                    {% if libro.categoria %}
+                    <span class="badge-categoria">{{ libro.categoria.nombre }}</span>
+                    {% endif %}
+                    <div class="mt-3">
+                        <a href="{% url 'biblioteca:detalle_libro' codigo=libro.codigo %}" class="btn btn-primary btn-sm w-100">
+                            Ver Detalles
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No hay libros disponibles en este momento.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="text-center mt-5">
+        <a href="{% url 'biblioteca:lista_libros' %}" class="btn btn-primary btn-lg">
+            Ver Todo el Catálogo <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container mb-5">
+    <h2 class="text-center mb-4">Características</h2>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card bg-light border-0">
+                <div class="card-body text-center">
+                    <i class="bi bi-search" style="font-size: 2.5rem; color: var(--primary-color);"></i>
+                    <h5 class="card-title mt-3">Búsqueda Avanzada</h5>
+                    <p class="card-text">Encuentra libros por título, autor o categoría de manera rápida y fácil.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-light border-0">
+                <div class="card-body text-center">
+                    <i class="bi bi-hand-thumbs-up" style="font-size: 2.5rem; color: var(--primary-color);"></i>
+                    <h5 class="card-title mt-3">Solicitar Préstamos</h5>
+                    <p class="card-text">Solicita préstamos de libros de forma segura y controla tus devoluciones.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-light border-0">
+                <div class="card-body text-center">
+                    <i class="bi bi-shield-check" style="font-size: 2.5rem; color: var(--primary-color);"></i>
+                    <h5 class="card-title mt-3">Seguro y Confiable</h5>
+                    <p class="card-text">Sistema de seguridad con autenticación y control de acceso.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
